@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+
+# run directories, logs and reference statistics
+exps/
+logs/
+wandb/
+detour/exps/
+*.pth
+*.safetensors
+*.npz
+*.npy
+.vscode/

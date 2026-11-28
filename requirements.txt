@@ -1,0 +1,33 @@
+# Install PyTorch for your CUDA first (CUDA 12.8), the version the released runs used:
+#   pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cu128
+# then: pip install -r requirements.txt
+#
+# Newer torch works for everything except the 512 and 1024 text-to-image stages: their aspect-ratio buckets
+# give every micro-batch a different shape, and on torch 2.10 Inductor fails to compile one of them
+# (an internal assertion on a symbolic size). Set DETOUR_COMPILE=0 there to keep those blocks eager.
+timm==1.0.24
+numpy==2.2.6
+scipy==1.18.1
+pillow==12.3.0
+einops==0.8.2
+safetensors==0.8.0
+huggingface-hub==2.2.0
+wandb==0.30.0
+tensorboard==2.21.0        # main_jit.py writes tfevents beside the checkpoints
+opencv-python-headless     # the sample grids and the preview sheets
+webdataset==1.0.2          # the shard loaders (--data_wds and the text-to-image mixes)
+pyarrow                    # only for tools/make_imagenet256_wds_hf.py (ImageNet parquet from the Hub)
+# text-to-image only: the frozen Qwen3.5 text encoder
+transformers>=5.0,<6
+flash-linear-attention      # Qwen3.5 in transformers 5
+# The GenEval / DPG harness (nanogen-evals, see the README) must be installed with --no-deps: it declares
+# torch>=2.10 and would otherwise replace the pin above. pandas is the dependency it then still needs.
+pandas
+# causal-conv1d            # optional, speed only: the fused kernel Qwen3.5's conv uses. Without it transformers
+#                          # falls back to a reference implementation; measured agreement 2e-7, so the results
+#                          # are the same. It builds from source and needs nvcc, which is why it is not pinned.
+braceexpand==0.1.7
+matplotlib                 # sampling grids and figures
+# JiT's customised torch-fidelity (FID / IS against the JiT reference statistics):
+torch-fidelity @ git+https://github.com/LTH14/torch-fidelity.git@bfe72b995473e4fee9351705d7b005f17442a4ca
+# Optional, only for --optimizer gmuon (Muon): gram-newton-schulz from github.com/nanovisionx/gmuon
