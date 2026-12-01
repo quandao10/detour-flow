@@ -2,6 +2,7 @@
 
 Official implementation of *Semantic Detour Flow: Pixel Diffusion that Decides Semantics First*.
 
+[**Paper**](https://arxiv.org/abs/2611.38522) ·
 [**Project page**](https://quandao10.github.io/blog/2026/semantic-detour-flow/) ·
 [**Weights**](https://huggingface.co/quandao10/detour-flow) ·
 [**Try the text-to-image model**](https://huggingface.co/spaces/quandao10/detour-flow-demo)
