@@ -109,27 +109,6 @@ reference batch) says which of the two the guided numbers above come from:
 | Detour-XL/32, 512 | ep 160 | cfg 2.0 + AG 2.0 | `[0.05, 0.75]` | 0.794 | 0.649 | 1.5865 |
 | Detour-XL/32, 512 | **ep 280** | cfg 2.0 + AG 2.0 | `[0.05, 0.9]` | 0.788 | **0.680** | **1.3546** |
 
-Each row's FID-50k is measured on the *same* 50k samples that were scored for precision and recall, so the pairs
-are internally consistent. At 512 that gives **1.3546** here against the **1.3541** quoted above: two independent
-50k draws of the same setting, which is the run-to-run spread of a 50k FID at this level, not a discrepancy.
-
-Both resolutions behave the same way: **precision is flat and recall rises.** Precision moves −0.004 at 256 and
-−0.006 at 512, within run-to-run variation, while recall gains 1.7 points at 256 and 3.1 at 512. The FID gains
-are therefore **coverage, not fidelity** -- the settings widen the distribution rather than sharpening samples at
-the cost of diversity, which is the failure mode a FID-only comparison would have hidden.
-
-At 512 the recall gain arrives together with the widened guidance window, against the usual expectation that more
-guidance costs diversity. It is confounded with the checkpoint (ep 160 against ep 280) and so does not isolate the
-window on its own; separating them needs precision/recall for `[0.05, 0.75]` at ep 280, which was not measured.
-
-`tools/prc_adm.py` prints two further numbers. `fid_vs_ref` is FID against the images packed in the reference
-batch (5.23 at 256, 45.70 at 512) -- **ignore it**: the official `VIRTUAL_imagenet512.npz` holds only 1000 images
-against 10,000 in the 256 file, so a 2048x2048 covariance estimated from it is rank-deficient and the ~45 is
-small-sample bias, not a property of the model. `fid_adm` is the real ADM-evaluator FID, taken against the `mu`
-and `sigma` the same file carries over the full reference set: **1.4633** and **1.4133** at 256 ep 200 / ep 320,
-**1.5933** and **1.4103** at 512 ep 160 / ep 280. The improvement holds under either protocol, but the ADM
-evaluator reads about 0.06 higher than the FID-50k column, which is measured against `detour/fid_stats/*.npz`.
-
 On the same 296M network (JiT-B/16) and the same optimisation, the detour path reaches unguided FID-50k **15.8** at 80
 epochs against **48.3** for plain pixel flow.
 
