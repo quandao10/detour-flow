@@ -458,6 +458,17 @@ released average at both resolutions.
 - This is the release tree: the paper's main results and what reproduces them. The ablations, the convergence study
   and the data-building pipeline are not included.
 
+## Citation
+
+```bibtex
+@article{dao2026semantic,
+  title={Semantic Detour Flow: Pixel Diffusion that Decides Semantics First},
+  author={Dao, Quan and Pham, Tuan and Nguyen, Anh and Vu, Duc and Tran, Quyen and Mandt, Stephan and Metaxas, Dimitris},
+  journal={arXiv preprint arXiv:2611.38522},
+  year={2026}
+}
+```
+
 ## Acknowledgements
 
 The backbone, the pixel-space baseline and the FID protocol follow **JiT** — *Back to Basics: Let Denoising
