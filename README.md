@@ -62,12 +62,6 @@ too, so the rows below reproduce from released weights:
 The weak model is `weights-ep20.pth` from the same folder of that repository, as before. Everything else is the published
 sampler: Euler 100 on `t = u⁴`, EMA2, `--noise_scale 2.0` at 512.
 
-At 512 the gain is the **window**, not the scale or the extra epochs alone: the same setting on `[0.05, 0.75]`
-measures 1.4571 and 1.4572 on two separate runs, and widening to `[0.05, 0.9]` -- the value 256 already used --
-takes it to 1.3541. Epoch 320 at 512 is *worse* than 280 (unguided FID-10k 6.5579 against 6.1962), so 280 is the
-checkpoint to use there. At 256 the scale matters at the third decimal: cfg 1.625 gives 1.3525, cfg 1.75 gives
-1.3541, cfg 1.6875 gives 1.3545.
-
 At 512 and epoch 280 the four guidance modes separate cleanly (window `[0.05, 0.9]`, Euler 100 on `t = u⁴`, EMA2):
 
 | Guidance | FID-50k | IS | Network passes per step |
@@ -77,10 +71,6 @@ At 512 and epoch 280 the four guidance modes separate cleanly (window `[0.05, 0.
 | cfg 4.0 alone | 2.324 | 334 | 2 |
 | unguided | 3.727 | 201 | 1 |
 
-The combination is worth its third pass: AutoGuidance alone is 0.18 FID behind it for two thirds of the cost, and
-CFG alone is a full point behind while scoring the *highest* IS of the four -- the usual sign that a large scale
-is trading diversity for class-typicality rather than fidelity. Unguided at epoch 280 is 3.727, against 4.19 at
-epoch 160, so the longer run helps before any guidance is applied.
 
 At 256 and epoch 320 the same comparison is only partly measured at 50k so far:
 
@@ -91,16 +81,10 @@ At 256 and epoch 320 the same comparison is only partly measured at 50k so far:
 | cfg 2.5 alone | 2.1271 | 300.3 |
 | unguided | 3.2385 | 191.7 |
 
-The two resolutions behave the same way. The combination beats AutoGuidance alone by about 0.24 FID at both;
-CFG alone is roughly a point behind while posting the **highest IS of the four** (300.3 here, 334 at 512), which
-is the usual signature of a large scale buying class-typicality at the cost of diversity. Unguided at epoch 320
-is 3.2385 against 3.69 at epoch 200, so the longer run helps before any guidance is applied.
+
 
 #### Precision and recall
 
-FID collapses fidelity and coverage into one number, so the same table measured with the ADM precision/recall
-evaluator (Inception-v3 pool features, k = 3 nearest-neighbour manifolds, 50k samples against the official
-reference batch) says which of the two the guided numbers above come from:
 
 | Model | Checkpoint | Guidance | Window | Precision | Recall | FID-50k |
 |---|---|---|---|---|---|---|
@@ -125,9 +109,7 @@ stages.
 
 <p align="center"><img src="assets/t2i_gallery.jpg" width="920" alt="Text-to-image samples at 1024 and in the aspect-ratio buckets"></p>
 
-With the same 562M network and identical data and optimisation, the detour path reaches a given GenEval score in a
-median of **1.53× fewer iterations** than plain pixel flow (0.5 at 10.3k against 15.6k iterations), with the largest
-gains in composition: at 10k iterations, 39% against 16% on counting and 21% against 4.5% on attribute binding.
+
 
 ## Checkpoints
 
@@ -302,9 +284,7 @@ bash scripts/t2i/download_data.sh 2
 SRC=/path/to/checkpoint-it050000.pth setsid bash scripts/t2i/stage2_mix_256.sh > logs/t2i-stage2.log 2>&1 &
 ```
 
-Stage 3 ends at the checkpoint reported at 512 and stage 4 at the one reported at 1024; both are published, so a
-later stage can start from a downloaded checkpoint instead of training the earlier ones. The model and the recipe
-are in `scripts/t2i/recipe.sh`; only data, resolution and length differ between the stages.
+The model and the recipe are in `scripts/t2i/recipe.sh`; only data, resolution and length differ between the stages.
 
 ## Sampling and evaluation
 
